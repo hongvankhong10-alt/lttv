@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thống kê tài liệu theo năm</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1e40af;
+      --primary-hover: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0284c7;
+      --border: #cbd5e1;
+      --error-bg: #fef2f2;
+      --error-border: #ef4444;
+      --error-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 820px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .storage-bar {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 8px;
+      padding: 0.65rem 1rem;
+      font-size: 0.875rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .form-hint {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text);
+      background-color: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      padding: 0.65rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: #f1f5f9;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.825rem;
+    }
+
+    .error-box {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      border-left: 5px solid var(--error-border);
+      border-radius: 8px;
+      color: var(--error-text);
+      display: none;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    .error-title {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      font-size: 0.95rem;
+    }
+
+    .error-list {
+      margin-left: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .result-section {
+      display: none;
+    }
+
+    .result-section.visible {
+      display: block;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background-color: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .chart-wrapper {
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 110px;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.925rem;
+    }
+
+    .chart-year {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .chart-track {
+      width: 100%;
+      height: 24px;
+      background-color: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .chart-bar {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 6px;
+      min-width: 4px;
+      transition: width 0.25s ease;
+    }
+
+    .chart-count {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+    }
+
+    td.num-col, th.num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .keyboard-note {
+      margin-top: 0.85rem;
+      font-size: 0.825rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem 1rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+      margin-top: auto;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 1.15rem;
+      }
+      header h1 {
+        font-size: 1.25rem;
+      }
+      .chart-row {
+        grid-template-columns: 54px 1fr 92px;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+      }
+      .btn-group {
+        flex-direction: column;
+      }
+      .btn-group .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Thống kê tài liệu theo năm</h1>
+    <p>Công cụ kiểm đếm tần suất năm công bố phục vụ học tập và thực hành nghiệp vụ Lưu trữ – Thư viện</p>
+  </header>
+
+  <main>
+    <div class="storage-bar" role="status" aria-live="polite">
+      <span id="storage-msg">Dữ liệu nhập được lưu tạm cục bộ trên trình duyệt này.</span>
+      <button type="button" id="clear-storage-btn" class="btn btn-secondary btn-sm">Xóa dữ liệu ứng dụng</button>
+    </div>
+
+    <section class="card" aria-labelledby="input-section-title">
+      <h2 id="input-section-title" class="card-title">Nhập danh sách năm công bố</h2>
+      <label for="years-input" class="form-label">Danh sách năm công bố (mỗi dòng một năm, số nguyên từ 1000 đến 9999):</label>
+      <p id="input-hint" class="form-hint">Chỉ sử dụng dữ liệu giả lập hoặc công khai để thực hành; không nhập thông tin cá nhân hay hồ sơ nghiệp vụ thật. Dòng trống sẽ được tự động bỏ qua.</p>
+      <textarea
+        id="years-input"
+        aria-describedby="input-hint"
+        placeholder="Ví dụ:&#10;2020&#10;2021&#10;2021"
+      ></textarea>
+
+      <div class="btn-group">
+        <button type="button" id="analyze-btn" class="btn btn-primary">Thống kê</button>
+        <button type="button" id="sample-btn" class="btn btn-secondary">Dữ liệu mẫu</button>
+        <button type="button" id="reset-btn" class="btn btn-secondary">Làm lại</button>
+      </div>
+
+      <p class="keyboard-note">Mẹo bàn phím: Nhấn Ctrl + Enter (hoặc Cmd + Enter) trong ô nhập liệu để thực hiện thống kê nhanh.</p>
+
+      <div id="error-box" class="error-box" role="alert" aria-live="assertive">
+        <div id="error-title" class="error-title"></div>
+        <ul id="error-list" class="error-list"></ul>
+      </div>
+    </section>
+
+    <section id="result-section" class="card result-section" aria-labelledby="result-section-title">
+      <h2 id="result-section-title" class="card-title">Kết quả thống kê</h2>
+
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">Tổng số tài liệu</div>
+          <div id="total-docs" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Số năm khác nhau</div>
+          <div id="unique-years" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Năm nhiều tài liệu nhất</div>
+          <div id="peak-year" class="stat-value">—</div>
+        </div>
+      </div>
+
+      <div class="chart-wrapper">
+        <h3 class="card-title">Biểu đồ thanh phân bố theo năm</h3>
+        <div id="chart-list" class="chart-list" role="img" aria-label="Biểu đồ thanh thể hiện số lượng tài liệu theo từng năm"></div>
+      </div>
+
+      <div>
+        <h3 class="card-title">Bảng tần suất chi tiết</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Năm công bố</th>
+              <th class="num-col">Số lượng tài liệu</th>
+              <th class="num-col">Tỷ lệ (%)</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Ứng dụng minh họa phục vụ học tập.
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "publication_year_stats_v1:" + (window.location.pathname || "/");
+      const SAMPLE_YEARS = [
+        "2020",
+        "2021",
+        "2021",
+        "2022",
+        "2022",
+        "2022",
+        "2023",
+        "2024",
+        "2024",
+        "2025"
+      ].join("
+");
+
+      const yearsInput = document.getElementById("years-input");
+      const analyzeBtn = document.getElementById("analyze-btn");
+      const sampleBtn = document.getElementById("sample-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const clearStorageBtn = document.getElementById("clear-storage-btn");
+      const storageMsg = document.getElementById("storage-msg");
+
+      const errorBox = document.getElementById("error-box");
+      const errorTitle = document.getElementById("error-title");
+      const errorList = document.getElementById("error-list");
+
+      const resultSection = document.getElementById("result-section");
+      const totalDocsEl = document.getElementById("total-docs");
+      const uniqueYearsEl = document.getElementById("unique-years");
+      const peakYearEl = document.getElementById("peak-year");
+      const chartListEl = document.getElementById("chart-list");
+      const tableBodyEl = document.getElementById("table-body");
+
+      let storageEnabled = false;
+
+      function initStorage() {
+        try {
+          const probe = "__storage_probe__";
+          window.localStorage.setItem(probe, "1");
+          window.localStorage.removeItem(probe);
+          storageEnabled = true;
+        } catch (err) {
+          storageEnabled = false;
+        }
+
+        if (!storageEnabled) {
+          storageMsg.textContent = "Lưu ý: Trình duyệt đang chặn bộ nhớ cục bộ (localStorage). Dữ liệu sẽ không lưu lại khi tải lại trang.";
+          clearStorageBtn.style.display = "none";
+        } else {
+          storageMsg.textContent = "Dữ liệu nhập được lưu cục bộ riêng cho ứng dụng này trên trình duyệt hiện tại.";
+          clearStorageBtn.style.display = "inline-block";
+        }
+      }
+
+      function saveInput(value) {
+        if (!storageEnabled) return;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, value);
+        } catch (err) {
+          storageEnabled = false;
+          storageMsg.textContent = "Lưu ý: Không thể ghi vào bộ nhớ cục bộ của trình duyệt.";
+          clearStorageBtn.style.display = "none";
+        }
+      }
+
+      function loadInput() {
+        if (!storageEnabled) return;
+        try {
+          const saved = window.localStorage.getItem(STORAGE_KEY);
+          if (typeof saved === "string" && saved.trim() !== "") {
+            yearsInput.value = saved;
+            runAnalysis();
+          }
+        } catch (err) {
+          // Bỏ qua nếu không đọc được
+        }
+      }
+
+      function clearAppStorage() {
+        if (storageEnabled) {
+          try {
+            window.localStorage.removeItem(STORAGE_KEY);
+          } catch (err) {
+            // Bỏ qua lỗi xóa
+          }
+        }
+        resetAll();
+        if (storageEnabled) {
+          storageMsg.textContent = "Đã xóa dữ liệu lưu cục bộ của ứng dụng này.";
+        }
+      }
+
+      function clearResults() {
+        resultSection.classList.remove("visible");
+        totalDocsEl.textContent = "0";
+        uniqueYearsEl.textContent = "0";
+        peakYearEl.textContent = "—";
+        chartListEl.textContent = "";
+        tableBodyEl.textContent = "";
+      }
+
+      function clearErrors() {
+        errorBox.classList.remove("visible");
+        errorTitle.textContent = "";
+        errorList.textContent = "";
+      }
+
+      function showErrors(title, messages) {
+        clearResults();
+        errorTitle.textContent = title;
+        errorList.textContent = "";
+        messages.forEach(function (msg) {
+          const li = document.createElement("li");
+          li.textContent = msg;
+          errorList.appendChild(li);
+        });
+        errorBox.classList.add("visible");
+      }
+
+      function parseAndValidate(rawText) {
+        const lines = rawText.split(/?
+/);
+        const validYears = [];
+        const errors = [];
+
+        lines.forEach(function (line, idx) {
+          const trimmed = line.trim();
+          if (trimmed === "") {
+            return;
+          }
+          if (!/^\d{4}$/.test(trimmed)) {
+            errors.push("Dòng " + (idx + 1) + ": "" + trimmed + "" không phải là năm nguyên gồm 4 chữ số (1000–9999).");
+            return;
+          }
+          const yearNum = Number(trimmed);
+          if (!Number.isInteger(yearNum) || yearNum < 1000 || yearNum > 9999) {
+            errors.push("Dòng " + (idx + 1) + ": "" + trimmed + "" nằm ngoài khoảng hợp lệ 1000–9999.");
+            return;
+          }
+          validYears.push(yearNum);
+        });
+
+        if (errors.length > 0) {
+          return { ok: false, title: "Dữ liệu đầu vào không hợp lệ. Vui lòng sửa các lỗi sau:", errors: errors };
+        }
+
+        if (validYears.length === 0) {
+          return {
+            ok: false,
+            title: "Chưa có dữ liệu năm công bố.",
+            errors: ["Vui lòng nhập ít nhất một năm nguyên từ 1000 đến 9999 (mỗi năm một dòng) hoặc nhấn "Dữ liệu mẫu"."]
+          };
+        }
+
+        return { ok: true, years: validYears };
+      }
+
+      function computeFrequencies(years) {
+        const map = new Map();
+        years.forEach(function (y) {
+          map.set(y, (map.get(y) || 0) + 1);
+        });
+
+        const entries = Array.from(map.entries())
+          .sort(function (a, b) {
+            return a[0] - b[0];
+          })
+          .map(function (pair) {
+            return { year: pair[0], count: pair[1] };
+          });
+
+        return entries;
+      }
+
+      function renderResults(entries, totalCount) {
+        clearErrors();
+
+        let maxCount = 0;
+        entries.forEach(function (item) {
+          if (item.count > maxCount) {
+            maxCount = item.count;
+          }
+        });
+
+        const peakYears = entries
+          .filter(function (item) {
+            return item.count === maxCount;
+          })
+          .map(function (item) {
+            return String(item.year);
+          });
+
+        totalDocsEl.textContent = String(totalCount);
+        uniqueYearsEl.textContent = String(entries.length);
+        peakYearEl.textContent = peakYears.join(", ") + " (" + maxCount + ")";
+
+        chartListEl.textContent = "";
+        tableBodyEl.textContent = "";
+
+        entries.forEach(function (item) {
+          const pct = ((item.count / totalCount) * 100).toFixed(1);
+          const barWidth = maxCount > 0 ? ((item.count / maxCount) * 100).toFixed(2) : "0";
+
+          // Tạo dòng biểu đồ thanh bằng DOM an toàn
+          const row = document.createElement("div");
+          row.className = "chart-row";
+
+          const yearLabel = document.createElement("span");
+          yearLabel.className = "chart-year";
+          yearLabel.textContent = String(item.year);
+
+          const track = document.createElement("div");
+          track.className = "chart-track";
+
+          const bar = document.createElement("div");
+          bar.className = "chart-bar";
+          bar.style.width = barWidth + "%";
+          bar.setAttribute("title", "Năm " + item.year + ": " + item.count + " tài liệu (" + pct + "%)");
+
+          track.appendChild(bar);
+
+          const countLabel = document.createElement("span");
+          countLabel.className = "chart-count";
+          countLabel.textContent = item.count + " (" + pct + "%)";
+
+          row.appendChild(yearLabel);
+          row.appendChild(track);
+          row.appendChild(countLabel);
+          chartListEl.appendChild(row);
+
+          // Tạo dòng bảng tần suất bằng DOM an toàn
+          const tr = document.createElement("tr");
+
+          const tdYear = document.createElement("td");
+          tdYear.textContent = String(item.year);
+
+          const tdCount = document.createElement("td");
+          tdCount.className = "num-col";
+          tdCount.textContent = String(item.count);
+
+          const tdPct = document.createElement("td");
+          tdPct.className = "num-col";
+          tdPct.textContent = pct + "%";
+
+          tr.appendChild(tdYear);
+          tr.appendChild(tdCount);
+          tr.appendChild(tdPct);
+          tableBodyEl.appendChild(tr);
+        });
+
+        resultSection.classList.add("visible");
+      }
+
+      function runAnalysis() {
+        const raw = yearsInput.value;
+        saveInput(raw);
+        const parsed = parseAndValidate(raw);
+        if (!parsed.ok) {
+          showErrors(parsed.title, parsed.errors);
+          return;
+        }
+        const entries = computeFrequencies(parsed.years);
+        renderResults(entries, parsed.years.length);
+      }
+
+      function loadSample() {
+        yearsInput.value = SAMPLE_YEARS;
+        runAnalysis();
+      }
+
+      function resetAll() {
+        yearsInput.value = "";
+        saveInput("");
+        clearErrors();
+        clearResults();
+        yearsInput.focus();
+      }
+
+      analyzeBtn.addEventListener("click", runAnalysis);
+      sampleBtn.addEventListener("click", loadSample);
+      resetBtn.addEventListener("click", resetAll);
+      clearStorageBtn.addEventListener("click", clearAppStorage);
+
+      yearsInput.addEventListener("keydown", function (event) {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          runAnalysis();
+        }
+      });
+
+      initStorage();
+      loadInput();
+    })();
+  </script>
+</body>
+</html>
